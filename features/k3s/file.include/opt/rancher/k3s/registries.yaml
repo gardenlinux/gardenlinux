@@ -1,0 +1,5 @@
+# Documentation for configuring container image registries in K3s
+# see https://docs.k3s.io/installation/registry-mirror for details
+# and https://docs.k3s.io/installation/private-registry
+mirrors:
+  "*":
