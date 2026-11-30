@@ -618,6 +618,4 @@ def test_server_no_uname_motd_script(file: File):
 @pytest.mark.feature("server")
 def test_server_systemd_system_preset_coredump(file: File):
     """Test that systemd-networkd-wait-online service override exists"""
-    assert file.exists(
-        "/etc/systemd/system-preset/10-systemd-coredumpd.preset"
-    )
+    assert file.exists("/etc/systemd/system-preset/10-systemd-coredumpd.preset")
