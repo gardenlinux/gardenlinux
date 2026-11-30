@@ -145,7 +145,7 @@ stackit auth validate-token
 
 :::info
 The Project ID is shown in the portal project overview or in the URL.
-Install the STACKIT CLI via `brew install stackitcloud/tap/stackit` or from the [releases page](https://github.com/stackitcloud/stackit-cli/releases).
+See the [STACKIT CLI installation guide](https://github.com/stackitcloud/stackit-cli#installation) for all supported platforms.
 :::
 
 
