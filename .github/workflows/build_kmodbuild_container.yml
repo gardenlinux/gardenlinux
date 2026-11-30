@@ -36,7 +36,7 @@ jobs:
           key: ${{ inputs.prefix }}build-container-${{ matrix.arch }}-${{ github.run_id }}
       - if: ${{ steps.build_container_cache.outputs.cache-hit == 'true' }}
         name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@8a26d04fe21b09d7f0fe048c1dea7764f6e46b17 # pin@1.0.4
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@51a93bcab598b762753b073bd22ee00dcf622e3a # pin@1.0.8
       - if: ${{ steps.build_container_cache.outputs.cache-hit == 'true' }}
         name: Set ABN
         run: |
@@ -83,7 +83,7 @@ jobs:
           gl-oci pull-image --repository "$snapshot" --platform linux/${{ matrix.arch }}
           gl-oci build-image --repository "ghcr.io/${{ github.repository }}/kmodbuild" --tag "${{ matrix.arch }}-${VERSION}" --oci-archive "kmodbuild_container_${{ matrix.arch }}.oci" --platform linux/${{ matrix.arch }} --dir "images/kmodbuild" --build-arg base="$base" --build-arg snapshot="$snapshot"
       - if: ${{ steps.build_container_cache.outputs.cache-hit == 'true' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # pin@v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # pin@v7.0.2
         with:
           name: ${{ inputs.prefix }}kmodbuild-container-${{ matrix.arch }}
           path: kmodbuild_container_${{ matrix.arch }}.oci

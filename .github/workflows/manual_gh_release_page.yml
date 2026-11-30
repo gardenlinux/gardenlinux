@@ -1,4 +1,4 @@
-name: release page
+name: Create release entries
 on:
   workflow_dispatch:
     inputs:
@@ -51,7 +51,7 @@ jobs:
           role-session-name: ${{ secrets.AWS_OIDC_SESSION }}
           aws-region: ${{ secrets.AWS_REGION }}
       - name: Create GLRD release
-        uses: gardenlinux/glrd@30fcac2ec9ad6cee873fcc503f0ca11022a4609e # v4.1.0
+        uses: gardenlinux/glrd@b6457ad53baf237f41d1c1366f2620c42dd39ed4 # v5.1.0
         with:
           cmd: |
             type="${{ inputs.is_dev_release && 'dev' || 'minor' }}"
@@ -69,7 +69,7 @@ jobs:
               glrd-manage --s3-update --create dev --version ${VERSION} --commit ${COMMIT}
             fi
       - name: Get created GLRD release
-        uses: gardenlinux/glrd@30fcac2ec9ad6cee873fcc503f0ca11022a4609e # v4.1.0
+        uses: gardenlinux/glrd@b6457ad53baf237f41d1c1366f2620c42dd39ed4 # v5.1.0
         with:
           cmd: |
             glrd --type major,minor,dev --version "$(echo ${VERSION} | cut -d'.' -f1)"
@@ -134,7 +134,7 @@ jobs:
             flavors.yaml
           sparse-checkout-cone-mode: false
       - name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@8a26d04fe21b09d7f0fe048c1dea7764f6e46b17 # pin@1.0.4
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@51a93bcab598b762753b073bd22ee00dcf622e3a # pin@1.0.8
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e6de054238d6b7531b4efff3b6587d9aade6a06c # pin@v6.2.3
         with:
@@ -147,12 +147,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [[ "${{ inputs.is_latest }}" == "true" ]]; then
-            gl-gh-release create-with-gl-release-notes --tag "${{ needs.workflow_data.outputs.version }}" --commit "${{ needs.workflow_data.outputs.commit_id }}" --latest
+            id=$(gl-gh-release create-with-gl-release-notes --tag "${{ needs.workflow_data.outputs.version }}" --commit "${{ needs.workflow_data.outputs.commit_id }}" --latest)
           else
-            gl-gh-release create-with-gl-release-notes --tag "${{ needs.workflow_data.outputs.version }}" --commit "${{ needs.workflow_data.outputs.commit_id }}"
+            id=$(gl-gh-release create-with-gl-release-notes --tag "${{ needs.workflow_data.outputs.version }}" --commit "${{ needs.workflow_data.outputs.commit_id }}")
           fi
 
-          echo "id=$(cat .github_release_id)" | tee -a $GITHUB_OUTPUT
+          echo "id=$id" | tee -a $GITHUB_OUTPUT
   flavors_matrix:
     needs: workflow_data
     name: Generate flavors matrix (marked for publishing)
