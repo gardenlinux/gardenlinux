@@ -21,6 +21,8 @@ markers:
   - "GL-TESTCOV-server-config-sysctl-restrict-dmesg"
   "etc/sysctl.d/90-allow-ping-for-non-root-user.conf":
   - "GL-TESTCOV-server-config-sysctl-allow-ping-for-non-root-user"
+  "etc/systemd/system-preset/10-systemd-coredumpd.preset":
+  - "GL-TESTCOV-server-systemd-preset-coredumpd"
   "etc/systemd/networkd.conf.d/00-gardenlinux-server.conf":
   - "GL-TESTCOV-server-config-network-server"
   "etc/systemd/resolved.conf.d/00-disable-llmnr.conf":

@@ -1,0 +1,4 @@
+# works only with kernel 6.19 and up
+# https://www.freedesktop.org/software/systemd/man/latest/systemd-coredump.html#Overview
+disable systemd-coredumpd.service
+disable systemd-coredump-register.service
