@@ -102,6 +102,11 @@ jobs:
       alibaba_cloud_role_arn: ${{ secrets.ALIBABA_CLOUD_ROLE_ARN }}
       alibaba_cloud_oidc_provider_arn: ${{ secrets.ALIBABA_CLOUD_OIDC_PROVIDER_ARN }}
       alibaba_cloud_region: ${{ secrets.ALIBABA_CLOUD_REGION }}
+      stackit_project_id: ${{ secrets.stackit_project_id }}
+      stackit_region: ${{ secrets.stackit_region }}
+      stackit_service_account_email: ${{ secrets.stackit_service_account_email }}
+      stackit_vpc_id: ${{ secrets.stackit_vpc_id }}
+      stackit_vpc_network_range_id: ${{ secrets.stackit_vpc_network_range_id }}
       tf_encryption: ${{ secrets.TF_ENCRYPTION }}
   test_retry:
     needs: test
