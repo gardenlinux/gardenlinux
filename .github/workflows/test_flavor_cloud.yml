@@ -190,7 +190,7 @@ jobs:
             core.exportVariable("ALIBABA_CLOUD_REGION", "${{ secrets.alibaba_cloud_region }}");
         # TODO: handle skipping better
       - name: Set STACKIT platform-test environment
-        if: ${{ startsWith(inputs.flavor, 'stackit-') }}
+        if: ${{ startsWith(inputs.cname, 'stackit-') }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
