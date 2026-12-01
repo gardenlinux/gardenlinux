@@ -142,7 +142,7 @@ Utility functions provide reusable functionality:
 
 All test files are placed into `tests/integration/{category}`. The following tree structure shows how tests are organized by functional area:
 
-```
+```text
 tests/integration/
 ├── boot/                    # Boot-related tests (ignition, cloud-init, initrd, secureboot, etc.)
 ├── core/                    # Core system functionality (services, network, users, logging, etc.)
@@ -498,6 +498,18 @@ def test_correct_ntp_on_aws(timedatectl: TimeDateCtl):
     # Test implementation
 ```
 
+#### `@pytest.mark.gl_version("<expr>", mode="warning")`
+
+Gates a test on the running Garden Linux version (from `GARDENLINUX_VERSION` in `/etc/os-release`), for cross-version testing where a newer suite runs against older maintained releases. `<expr>` is one of `>`, `<`, or `=` followed by a version, e.g. `">1592.0.0"`. `>=` and `<=` are rejected. Versions are compared as `(major, minor, patch)` per [ADR-0011](/reference/adr/0011-garden-linux-versioning); legacy two-segment versions (e.g. `1443.2`) are accepted with patch treated as `0`.
+
+`mode` controls behavior when the constraint is NOT satisfied: `skip` (do not run), `warning` (run; a failure becomes a warning, default), `xfail` (run; a failure becomes an expected failure). When the constraint IS satisfied the test runs normally. A non-numeric `GARDENLINUX_VERSION` (nightly/dev `today`) is treated as satisfied and emits a warning. See [ADR-0040](/reference/adr/0040-gl-version-marker-cross-version-testing).
+
+```python
+@pytest.mark.gl_version(">1592.0.0", mode="skip")
+def test_new_networking_behavior(client):
+    ...
+```
+
 ### Common filtering patterns
 
 **Environment-specific filtering:**
@@ -652,7 +664,7 @@ You can also pass additional `--test-args`.
 This will:
 
 - Start a QEMU VM.
-- Sync `.build/dist.tar.gz` into the VM.
+- Sync `.build/dist-<arch>.tar.gz` into the VM.
 - Sync the current `tests/` tree.
 - Run `pytest` inside the VM with the provided `--test-args` once.
 - Wait for file changes in `tests/` and `features/`.
@@ -684,7 +696,7 @@ You can also pass additional `--test-args`.
 This will:
 
 - Deploy a Cloud VM.
-- Sync `.build/dist.tar.gz` into the VM.
+- Sync `.build/dist-<arch>.tar.gz` into the VM.
 - Sync the current `tests/` tree.
 - Run `pytest` inside the VM with the provided `--test-args`.
 - Wait for file changes in `tests/` and `features/`.
