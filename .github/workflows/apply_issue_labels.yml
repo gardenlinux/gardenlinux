@@ -1,4 +1,4 @@
-name: Apply attention labels for stale and blocked issues in Internal Board
+name: Apply needs-attention label for stale and blocked issues in Internal Board
 
 on:
   schedule:
@@ -40,16 +40,14 @@ jobs:
 
           TODAY = datetime.now(ZoneInfo("Europe/Berlin")).date()
 
-          # Escalation steps per status: after N days in that status, the issue
-          # should carry the given label. Steps are ordered gentlest first; an
-          # issue gets the label of the most severe step whose threshold it passes.
+          # Add needs-attention after more than N full days in the status.
           RULES = {
-              "New":     [(4, "will-need-attention"), (7, "needs-attention")],
-              "Review":  [(4, "will-need-attention"), (7, "needs-attention")],
-              "Backlog": [(180, "needs-attention")],
+              "New": 7,
+              "Review": 7,
+              "Backlog": 180,
           }
-          # Every label this workflow manages, so we can strip ones that no longer apply.
-          MANAGED = {label for steps in RULES.values() for _, label in steps}
+          # Keep the retired label here only to remove it from existing issues.
+          MANAGED = {"needs-attention", "will-need-attention"}
 
           def gh(*args, parse_json=False):
               result = subprocess.run(["gh", *args], check=True, capture_output=True, text=True)
@@ -70,12 +68,10 @@ jobs:
                   if not review_date or date.fromisoformat(review_date) <= TODAY:
                       return "needs-attention"
                   return None
-              days = days_in_status(item)
-              label = None
-              for threshold, name in RULES.get(status["name"], []):
-                  if days > threshold:
-                      label = name
-              return label
+              threshold = RULES.get(status["name"])
+              if threshold is not None and days_in_status(item) > threshold:
+                  return "needs-attention"
+              return None
 
           # 1. Read every issue on the board, with its status, review date and labels.
           query = """
