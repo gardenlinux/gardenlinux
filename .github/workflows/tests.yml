@@ -46,6 +46,16 @@ on:
         required: false
       alibaba_cloud_region:
         required: false
+      stackit_project_id:
+        required: false
+      stackit_region:
+        required: false
+      stackit_service_account_email:
+        required: false
+      stackit_vpc_id:
+        required: false
+      stackit_vpc_network_range_id:
+        required: false
       tf_encryption:
         required: false
 jobs:
