@@ -609,3 +609,13 @@ def test_server_no_uname_motd_script(file: File):
     assert not file.exists(
         "/etc/update-motd.d/10-uname"
     ), "uname motd script should not exist"
+
+@pytest.mark.testcov(
+    [
+        "GL-TESTCOV-server-systemd-preset-coredumpd",
+    ]
+)
+@pytest.mark.feature("server")
+def test_server_systemd_system_preset_coredump(file: File):
+    """Test that systemd-networkd-wait-online service override exists"""
+    assert file.exists("/etc/systemd/system-preset/10-systemd-coredumpd.preset")
