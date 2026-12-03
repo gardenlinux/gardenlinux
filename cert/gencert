@@ -128,7 +128,7 @@ if [ -z "$ca_base" ]; then
 else
 	echo "Generating certificate ($CERT_CN), signed by $ca_base.crt -> $base.crt"
 	openssl req -new -sha256 "${engine_params[@]}" "${key_params[@]}" -subj "$subj" "${ext_opts[@]}" -out "$base.csr"
-	openssl x509 -sha256 "${engine_params[@]}" -CA "$ca_base.crt" "${ca_key_params[@]}" -set_serial "0x$(openssl rand -hex 8)" -days "$days" -req -in "$base.csr" -out "$base.crt"
+	openssl x509 -sha256 "${engine_params[@]}" -CA "$ca_base.crt" "${ca_key_params[@]}" -set_serial "0x$(openssl rand -hex 8)" -days "$days" -req -in "$base.csr" -copy_extensions copy -out "$base.crt"
 	rm "$base.csr"
 fi
 
