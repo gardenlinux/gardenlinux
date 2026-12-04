@@ -409,38 +409,6 @@ jobs:
             --index ${{ needs.determine_environment.outputs.repository }} \
             --index-tag ${{ inputs.version }} \
             --dir manifests
-  sign_manifest_index:
-    needs: [determine_environment, update_manifest_index]
-    name: Sign OCI manifest index
-    runs-on: ubuntu-24.04
-    defaults:
-      run:
-        shell: bash
-    permissions:
-      id-token: write
-      packages: write
-    environment: ${{ needs.determine_environment.outputs.environment }}
-    steps:
-      - uses: aws-actions/configure-aws-credentials@e6de054238d6b7531b4efff3b6587d9aade6a06c # pin@v6.2.3
-        with:
-          role-to-assume: ${{ secrets.aws_role }}
-          role-session-name: ${{ secrets.aws_session }}
-          aws-region: ${{ secrets.aws_region }}
-      - name: Install cosign
-        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # pin@v4.1.2
-        with:
-          cosign-release: "v2.4.1"
-      - name: Sign the manifest index
-        run: |
-          docker login ghcr.io -u token -p ${{ github.token }}
-          cosign sign -tlog-upload=false \
-            --key "awskms://kms.${{ secrets.aws_region }}.amazonaws.com/${{ secrets.oci_kms_arn }}" \
-            "${{ needs.determine_environment.outputs.repository }}:${{ inputs.version }}"
-      - name: Verify index signature
-        run: |
-          cosign verify --insecure-ignore-tlog=true \
-            --key "awskms://kms.${{ secrets.aws_region }}.amazonaws.com/${{ secrets.oci_kms_arn }}" \
-            "${{ needs.determine_environment.outputs.repository }}:${{ inputs.version }}"
   publish_tests:
     name: Publish tests container
     runs-on: ubuntu-24.04
