@@ -421,7 +421,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pin@v7.0.1
         with:
-          ref: ${{ inputs.commit_id }}
+          ref: main
+          sparse-checkout: |
+            hack/validate-oci-index.sh
+            cert/
+          sparse-checkout-cone-mode: false
       - name: Install crane
         run: |
           curl -sL https://github.com/google/go-containerregistry/releases/download/v0.20.3/go-containerregistry_Linux_x86_64.tar.gz \
