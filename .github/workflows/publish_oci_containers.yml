@@ -82,7 +82,9 @@ jobs:
       ABN_AMD64: ""
       ABN_ARM64: ""
     permissions:
+      id-token: write
       packages: write
+    environment: ${{ needs.determine_environment.outputs.environment }}
     strategy:
       matrix:
         include:
@@ -121,6 +123,17 @@ jobs:
           name: build-${{ matrix.cname }}-arm64
           github-token: ${{ github.token }}
           run-id: ${{ inputs.run_id }}
+      - if: ${{ env.ABN_AMD64 != '' && matrix.subpath == '' }}
+        uses: aws-actions/configure-aws-credentials@e6de054238d6b7531b4efff3b6587d9aade6a06c # pin@v6.2.3
+        with:
+          role-to-assume: ${{ secrets.aws_role }}
+          role-session-name: ${{ secrets.aws_session }}
+          aws-region: ${{ secrets.aws_region }}
+      - if: ${{ env.ABN_AMD64 != '' && matrix.subpath == '' }}
+        name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # pin@v4.1.2
+        with:
+          cosign-release: "v2.4.1"
       - if: ${{ env.ABN_AMD64 != '' }}
         name: Publish container images
         env:
@@ -185,6 +198,25 @@ jobs:
                 --repository "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" \
                 --tag "${ARCH}-nightly"
             fi
+          done
+      - if: ${{ env.ABN_AMD64 != '' && matrix.subpath == '' }}
+        name: Sign base container images
+        run: |
+          docker login ghcr.io -u token -p ${{ github.token }}
+
+          VERSION=$(cat VERSION)
+
+          for ARCH in amd64 arm64; do
+            DIGEST=$(skopeo inspect --creds "token:${{ github.token }}" \
+              --format '{{.Digest}}' \
+              "docker://${{ needs.determine_environment.outputs.repository }}:${ARCH}-${VERSION}")
+
+            cosign sign -tlog-upload=false \
+              --key "awskms://kms.${{ secrets.aws_region }}.amazonaws.com/${{ secrets.oci_kms_arn }}" \
+              "${{ needs.determine_environment.outputs.repository }}@${DIGEST}"
+            cosign verify --insecure-ignore-tlog=true \
+              --key "awskms://kms.${{ secrets.aws_region }}.amazonaws.com/${{ secrets.oci_kms_arn }}" \
+              "${{ needs.determine_environment.outputs.repository }}@${DIGEST}"
           done
   bare_flavors:
     needs: determine_environment
@@ -412,7 +444,7 @@ jobs:
     permissions:
       packages: write
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
       - id: tests_containers

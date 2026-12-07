@@ -1,4 +1,4 @@
-name: Apply needs-attention label for stale issues in Internal Board
+name: Apply needs-attention label for stale and blocked issues in Internal Board
 
 on:
   schedule:
@@ -35,18 +35,19 @@ jobs:
           import json
           import os
           import subprocess
-          from datetime import datetime, timezone
+          from datetime import date, datetime, timezone
+          from zoneinfo import ZoneInfo
 
-          # Escalation steps per status: after N days in that status, the issue
-          # should carry the given label. Steps are ordered gentlest first; an
-          # issue gets the label of the most severe step whose threshold it passes.
+          TODAY = datetime.now(ZoneInfo("Europe/Berlin")).date()
+
+          # Add needs-attention after more than N full days in the status.
           RULES = {
-              "New":     [(4, "will-need-attention"), (7, "needs-attention")],
-              "Review":  [(4, "will-need-attention"), (7, "needs-attention")],
-              "Backlog": [(180, "needs-attention")],
+              "New": 7,
+              "Review": 7,
+              "Backlog": 180,
           }
-          # Every label this workflow manages, so we can strip ones that no longer apply.
-          MANAGED = {label for steps in RULES.values() for _, label in steps}
+          # Keep the retired label here only to remove it from existing issues.
+          MANAGED = {"needs-attention", "will-need-attention"}
 
           def gh(*args, parse_json=False):
               result = subprocess.run(["gh", *args], check=True, capture_output=True, text=True)
@@ -61,14 +62,18 @@ jobs:
               status = item["status"]
               if not status:
                   return None
-              days = days_in_status(item)
-              label = None
-              for threshold, name in RULES.get(status["name"], []):
-                  if days > threshold:
-                      label = name
-              return label
+              if status["name"] == "Blocked":
+                  review_date = (item["reviewAgainOn"] or {}).get("date")
+                  # Missing dates need attention immediately; future dates defer it.
+                  if not review_date or date.fromisoformat(review_date) <= TODAY:
+                      return "needs-attention"
+                  return None
+              threshold = RULES.get(status["name"])
+              if threshold is not None and days_in_status(item) > threshold:
+                  return "needs-attention"
+              return None
 
-          # 1. Read every issue on the board, with its status and current labels.
+          # 1. Read every issue on the board, with its status, review date and labels.
           query = """
             query($org: String!, $number: Int!, $endCursor: String) {
               organization(login: $org) {
@@ -79,6 +84,9 @@ jobs:
                       isArchived
                       status: fieldValueByName(name: "Status") {
                         ... on ProjectV2ItemFieldSingleSelectValue { name updatedAt }
+                      }
+                      reviewAgainOn: fieldValueByName(name: "Review again on") {
+                        ... on ProjectV2ItemFieldDateValue { date }
                       }
                       content {
                         __typename
@@ -111,7 +119,7 @@ jobs:
                   )
               items.extend(project["items"]["nodes"])
 
-          # 2. For each open issue, make its managed labels match the target.
+          # 2. For each issue, make its managed labels match the target.
           added = removed = failed = 0
           for item in items:
               issue = item["content"]
