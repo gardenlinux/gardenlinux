@@ -377,6 +377,32 @@ jobs:
             --index ${{ needs.determine_environment.outputs.repository }} \
             --index-tag ${{ inputs.version }} \
             --dir manifests
+  validate_index:
+    needs: [determine_environment, update_manifest_index]
+    name: Validate OCI index signatures and metadata
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pin@v7.0.1
+        with:
+          ref: ${{ inputs.commit_id }}
+      - name: Install crane
+        run: |
+          curl -sL https://github.com/google/go-containerregistry/releases/download/v0.20.3/go-containerregistry_Linux_x86_64.tar.gz \
+            | tar -xz -C /usr/local/bin crane
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # pin@v4.1.2
+        with:
+          cosign-release: "v2.4.1"
+      - name: Validate OCI index
+        run: |
+          ./hack/validate-oci-index.sh \
+            "${{ needs.determine_environment.outputs.repository }}" \
+            "${{ inputs.version }}"
   publish_tests:
     name: Publish tests container
     runs-on: ubuntu-24.04
