@@ -75,6 +75,10 @@ IGNORED_SYSTEMD_PATTERNS = [
     # _trustedboot: pcrlogin activates dynamically during boot/test session
     "systemd-pcrlogin@*.service",
     "system-systemd*pcrlogin.slice",
+    # coredump units are activated on demand and garbage-collected when idle,
+    # so they can be loaded in one snapshot and gone in the next
+    "systemd-coredumpd.service",
+    "systemd-coredump-register.service",
 ]
 
 # Units to wait for before taking a snapshot (unit_name: expected_sub_state)
