@@ -461,6 +461,8 @@ qemu_opts=(
 	-device virtio-serial
 	-device "virtserialport,chardev=test_junit,name=test_junit"
 	-device "$net_device"
+	-device i6300esb
+	-action watchdog=poweroff
 )
 
 # Add the main disk (boot disk for raw/PXE, install target vda for ISO).
