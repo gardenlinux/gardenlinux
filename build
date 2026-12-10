@@ -6,7 +6,7 @@ shopt -s nullglob
 exec 3>&1
 exec 1>&2
 
-container_image=ghcr.io/gardenlinux/builder:0196add0ce875ac0b7721c19b2ee3ac37cf84387
+container_image=ghcr.io/gardenlinux/builder:b1bd42a6b2fd333a7e1f109d53a213fe5df5a70e
 container_engine=podman
 target_dir=.build
 
