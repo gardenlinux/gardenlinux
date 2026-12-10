@@ -185,14 +185,6 @@ def test_ali_disable_network_config(parse_file: ParseFile):
 # aws Feature Cloud-init
 # =============================================================================
 
-
-@pytest.mark.testcov(["GL-TESTCOV-aws-service-cloud-init-local-override"])
-@pytest.mark.feature("aws")
-def test_aws_cloud_init_local_override_exists(file: File):
-    """Test that AWS cloud-init-local service override exists"""
-    assert file.exists("/etc/systemd/system/cloud-init-local.service.d/override.conf")
-
-
 @pytest.mark.testcov(["GL-TESTCOV-aws-config-cloud-network-config-disable"])
 @pytest.mark.feature("aws")
 def test_aws_disable_network_config(parse_file: ParseFile):

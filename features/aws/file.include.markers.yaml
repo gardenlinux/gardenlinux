@@ -18,8 +18,6 @@ markers:
   - "GL-TESTCOV-aws-config-resolved"
   "etc/systemd/system/aws-clocksource.service":
   - "GL-TESTCOV-aws-service-aws-clocksource-unit"
-  "etc/systemd/system/cloud-init-local.service.d/override.conf":
-  - "GL-TESTCOV-aws-service-cloud-init-local-override"
   "etc/systemd/timesyncd.conf.d/00-gardenlinux-aws.conf":
   - "GL-TESTCOV-aws-config-timesyncd"
   "usr/local/sbin/clocksource-setup.sh":
