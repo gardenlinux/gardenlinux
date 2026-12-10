@@ -1,24 +1,26 @@
 ---
 title: "Feature: _usi"
+description: "A feature that boots Garden Linux using a [Unified System Image (USI)](/reference/glossary#usi-unified-system-image): a [Unified Kernel Image (UKI)](/reference/glossary#uki-unified-kernel-image) with an embedded [EROFS](/reference/glossary#erofs-enahnced-read-only-file-system) read-only root disk stored on the [EFI System Partition (ESP)](/reference/glossary#efi-system-partition-esp)."
 related_topics:
   - /how-to/custom-feature
   - /reference/features/
   - /explanation/features
+  - /explanation/in-place-updates
 github_org: gardenlinux
 github_repo: gardenlinux
 github_source_path: features/_usi/README.md
 github_target_path: docs/reference/features/_usi.md
 ---
 
-## Feature: _usi
+# Feature: _usi
 
-### Description
+## Description
 
 A feature that boots Garden Linux using a
 [Unified System Image (USI)](/reference/glossary#usi-unified-system-image): a [Unified Kernel Image (UKI)](/reference/glossary#uki-unified-kernel-image) with an embedded [EROFS](/reference/glossary#erofs-enahnced-read-only-file-system)
 read-only root disk stored on the [EFI System Partition (ESP)](/reference/glossary#efi-system-partition-esp).
 
-### What it does
+## What it does
 
 Builds a Garden Linux image where the entire root filesystem is stored as an
 EROFS image embedded in the EFI System Partition, and booted via a Unified
@@ -43,7 +45,7 @@ Key capabilities added by this feature:
   `update-kernel-cmdline` and drops an `etc-setup-hooks` service for
   first-boot configuration.
 
-### How it works
+## How it works
 
 At build time, `image.esp.tar` packs the rootfs into an EROFS image, wraps it
 with a UKI, and produces an ESP tarball. `convert.raw~esp.tar` then formats a
@@ -54,7 +56,7 @@ from `initrd.include/`) mounts the EFI partition, finds the EROFS image, mounts
 it as the root filesystem, and sets up the `/etc` overlay before pivoting to the
 real root.
 
-### Files
+## Files
 
 Files present in this feature and their purpose.
 See the [feature file reference](/reference/features/) for the semantics of each file type.
@@ -70,8 +72,9 @@ See the [feature file reference](/reference/features/) for the semantics of each
 | [`image.esp.tar`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/image.esp.tar) ([ref](/reference/features/#image-image-ext-convert-ext-convert-exta-extb)) | Creates the EROFS root disk image, embeds it in a UKI, and packages the result as an ESP tarball. |
 | [`info.yaml`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/info.yaml) ([ref](/reference/features/#info-yaml-file-structure)) | Declares `type: flag` and included/excluded features. |
 | [`initrd.include.markers.yaml`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/initrd.include.markers.yaml) ([ref](/reference/testing/test-coverage-markers)) | Maps initrd files to test-coverage marker IDs. |
-| [`pkg.include`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/pkg.include) ([ref](/reference/features/#pkg-include)) | Installs `dracut`, `systemd-ukify`, `systemd-boot-efi`, `systemd-tpm`, `efitools`, `tpm2-tools`, `cryptsetup`, `gardenlinux-update`, and `resizefat32`. |
+| [`pkg.include`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/pkg.include) ([ref](/reference/features/#pkg-include)) | Installs `dracut`, `systemd-ukify`, `systemd-boot-efi`, `systemd-tpm`, `efitools`, `tpm2-tools`, `cryptsetup`, [`gardenlinux-update`](/explanation/in-place-updates), and `resizefat32`. |
 | [`requirements.mod`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/requirements.mod) | Declares that the UEFI requirement must be satisfied (`requirements["uefi"]=true`). |
+| [`file.include/etc/cloud/cloud.cfg.d/no-resize.cfg`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/file.include/etc/cloud/cloud.cfg.d/no-resize.cfg) ([`file.include`](/reference/features/#file-include)) | Disables cloud-init root filesystem resizing. |
 | [`file.include/etc/kernel/cmdline.d/99-no-gpt-auto.cfg`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/file.include/etc/kernel/cmdline.d/99-no-gpt-auto.cfg) ([`file.include`](/reference/features/#file-include)) | Disables GPT auto-discovery in the kernel command line so that only the ESP is auto-mounted. |
 | [`file.include/etc/systemd/system/gardenlinux-etc-setup-hooks.service`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/file.include/etc/systemd/system/gardenlinux-etc-setup-hooks.service) ([`file.include`](/reference/features/#file-include)) | Systemd service that runs first-boot `/etc` setup hooks after the overlay is ready. |
 | [`file.include/etc/systemd/system/systemd-pcrlogin@.service.d/override.conf`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/file.include/etc/systemd/system/systemd-pcrlogin@.service.d/override.conf) ([`file.include`](/reference/features/#file-include)) | Systemd drop-in that makes `systemd-pcrlogin@.service` conditional on the TPM2 PCR public key existing in one of its standard search paths, preventing failures when no key is enrolled. |
@@ -94,7 +97,7 @@ See the [feature file reference](/reference/features/) for the semantics of each
 | [`initrd.include/usr/bin/repart-esp-disk`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/initrd.include/usr/bin/repart-esp-disk) (`initrd.include`) | Helper script that invokes `systemd-repart` to locate and optionally grow the EFI partition. |
 | [`initrd.include/usr/bin/setup-etc-overlay`](https://github.com/gardenlinux/gardenlinux/blob/main/features/_usi/initrd.include/usr/bin/setup-etc-overlay) (`initrd.include`) | Script invoked by `setup-etc-overlay.service` to create the tmpfs-based `/etc` overlay. |
 
-### Related features
+## Related features
 
 **Includes:**
 
@@ -105,7 +108,7 @@ See the [feature file reference](/reference/features/) for the semantics of each
 
 - [`_legacy`](/reference/features/_legacy) — BIOS/legacy boot is incompatible with the UEFI-only UKI boot approach.
 
-### Further reading
+## Further reading
 
 - [systemd-ukify documentation](https://www.freedesktop.org/software/systemd/man/latest/ukify.html)
 - [EROFS documentation](https://erofs.docs.kernel.org/)

@@ -188,7 +188,7 @@ fi
 
 cat >"${tf_dir}/$image_name.tfvars" <<EOF
 root_disk_path        = "$root_disk_path_var"
-test_disk_path        = "$(realpath -- "$test_dist_dir/dist.ext2.raw")"
+test_disk_path        = "$(realpath -- "$test_dist_dir/dist-${arch}.ext2.raw")"
 ssh_public_key_path   = "$ssh_private_key.pub"
 user_data_script_path = "$user_data_script"
 existing_root_disk    = "$existing_root_disk_var"
@@ -216,6 +216,20 @@ cloud_provider = "$cloud"
 #     }
 # }
 EOF
+
+if [ "$cloud" = "stackit" ] && [ -n "${STACKIT_PROJECT_ID:-}" ]; then
+	cat >> "${tf_dir}/$image_name.tfvars" <<EOF
+
+provider_vars = {
+  stackit = {
+    project_id        = "${STACKIT_PROJECT_ID}"
+    region            = "${STACKIT_REGION:-eu01}"
+    vpc_id                    = "${STACKIT_VPC_ID:-}"
+    ipv4_vpc_network_range_id = "${STACKIT_VPC_NETWORK_RANGE_ID:-}"
+  }
+}
+EOF
+fi
 
 if ((only_cleanup)); then
 	exit 0 # triggers trap

@@ -1,0 +1,165 @@
+name: Apply needs-attention label for stale and blocked issues in Internal Board
+
+on:
+  schedule:
+    - cron: '0 9,17 * * *'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: internal-board-needs-attention
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate GitHub App token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        id: app-token
+        with:
+          app-id: ${{ vars.LABEL_SYNC_APP_ID }}
+          private-key: ${{ secrets.LABEL_SYNC_APP_PRIV_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-organization-projects: read
+          permission-issues: write
+
+      - name: Reconcile issue labels
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ORG: ${{ github.repository_owner }}
+          PROJECT_NUMBER: ${{ vars.INTERNAL_BOARD_PROJECT_NUMBER }}
+        shell: python
+        run: |
+          import json
+          import os
+          import subprocess
+          from datetime import date, datetime, timezone
+          from zoneinfo import ZoneInfo
+
+          TODAY = datetime.now(ZoneInfo("Europe/Berlin")).date()
+
+          # Add needs-attention after more than N full days in the status.
+          RULES = {
+              "New": 7,
+              "Review": 7,
+              "Backlog": 180,
+          }
+          # Keep the retired label here only to remove it from existing issues.
+          MANAGED = {"needs-attention", "will-need-attention"}
+
+          def gh(*args, parse_json=False):
+              result = subprocess.run(["gh", *args], check=True, capture_output=True, text=True)
+              return json.loads(result.stdout) if parse_json else result.stdout
+
+          def days_in_status(item):
+              entered = datetime.fromisoformat(item["status"]["updatedAt"])
+              return (datetime.now(timezone.utc) - entered).days
+
+          def target_label(item):
+              """The one managed label this issue should have, or None."""
+              status = item["status"]
+              if not status:
+                  return None
+              if status["name"] == "Blocked":
+                  review_date = (item["reviewAgainOn"] or {}).get("date")
+                  # Missing dates need attention immediately; future dates defer it.
+                  if not review_date or date.fromisoformat(review_date) <= TODAY:
+                      return "needs-attention"
+                  return None
+              threshold = RULES.get(status["name"])
+              if threshold is not None and days_in_status(item) > threshold:
+                  return "needs-attention"
+              return None
+
+          # 1. Read every issue on the board, with its status, review date and labels.
+          query = """
+            query($org: String!, $number: Int!, $endCursor: String) {
+              organization(login: $org) {
+                projectV2(number: $number) {
+                  items(first: 50, after: $endCursor) {
+                    pageInfo { hasNextPage endCursor }
+                    nodes {
+                      isArchived
+                      status: fieldValueByName(name: "Status") {
+                        ... on ProjectV2ItemFieldSingleSelectValue { name updatedAt }
+                      }
+                      reviewAgainOn: fieldValueByName(name: "Review again on") {
+                        ... on ProjectV2ItemFieldDateValue { date }
+                      }
+                      content {
+                        __typename
+                        ... on Issue {
+                          number
+                          repository { nameWithOwner isArchived }
+                          labels(first: 100) { nodes { name } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          """
+          board = gh(
+              "api", "graphql", "--paginate", "--slurp",
+              "-f", f"query={query}",
+              "-F", f"org={os.environ['ORG']}",
+              "-F", f"number={os.environ['PROJECT_NUMBER']}",
+              parse_json=True,
+          )
+          items = []
+          for page in board:
+              project = (page["data"]["organization"] or {}).get("projectV2")
+              if project is None:
+                  raise SystemExit(
+                      "Cannot read the project. Check INTERNAL_BOARD_PROJECT_NUMBER "
+                      "and the App installation permissions."
+                  )
+              items.extend(project["items"]["nodes"])
+
+          # 2. For each issue, make its managed labels match the target.
+          added = removed = failed = 0
+          for item in items:
+              issue = item["content"]
+              if item["isArchived"] or not issue or issue["__typename"] != "Issue":
+                  continue
+              # Archived repos are read-only and are skipped by label sync, so the
+              # managed labels don't exist there and can't be changed anyway.
+              if issue["repository"]["isArchived"]:
+                  continue
+
+              repo = issue["repository"]["nameWithOwner"]
+              ref = f"{repo}#{issue['number']}"
+
+              target = target_label(item)
+              current = {label["name"] for label in issue["labels"]["nodes"]} & MANAGED
+
+              to_add = [target] if target and target not in current else []
+              to_remove = [label for label in current if label != target]
+              if not to_add and not to_remove:
+                  continue
+
+              args = []
+              for label in to_add:
+                  args += ["--add-label", label]
+              for label in to_remove:
+                  args += ["--remove-label", label]
+
+              try:
+                  gh("issue", "edit", str(issue["number"]), "--repo", repo, *args)
+              except subprocess.CalledProcessError as error:
+                  print(f"  [error]   {ref}: {error.stderr.strip()}")
+                  failed += 1
+              else:
+                  for label in to_add:
+                      print(f"  [added]   {ref}: {label}")
+                      added += 1
+                  for label in to_remove:
+                      print(f"  [removed] {ref}: {label}")
+                      removed += 1
+
+          print(f"Done: {added} added, {removed} removed, {failed} errors.")
+          if failed:
+              raise SystemExit(1)
