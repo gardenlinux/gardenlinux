@@ -1,0 +1,12 @@
+# this is not nice, but apparently systemd-sysext breaks the enablement of k3s.service
+[Unit]
+Requires=systemd-sysext.service etc-rancher.mount
+After=systemd-sysext.service etc-rancher.mount
+ConditionPathExists=/var/lib/rancher/k3s/server/token
+
+[Path]
+PathExists=/usr/local/bin/k3s
+Unit=k3s.service
+
+[Install]
+WantedBy=multi-user.target

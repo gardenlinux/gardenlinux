@@ -1,0 +1,8 @@
+# Mount /opt/rancher to /etc/rancher as a bind mount
+# otherwise k3s will try to write to /etc/rancher directly and fail
+# they don't handle symlinks properly
+[Mount]
+What=/opt/rancher
+Where=/etc/rancher
+Type=none
+Options=bind
