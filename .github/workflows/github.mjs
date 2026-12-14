@@ -110,7 +110,7 @@ export function flattenFlavorsMatrixByArch(matrix) {
             matrixByArch[flavor["arch"]] = [];
         }
 
-        matrixByArch[flavor["arch"]].push(flavor["cname"]);
+        matrixByArch[flavor["arch"]].push(flavor["cname"] ?? flavor["flavor"]);
     }
 
     return matrixByArch;
