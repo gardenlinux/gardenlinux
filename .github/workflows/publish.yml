@@ -76,7 +76,6 @@ jobs:
     with:
       run_id: ${{ needs.workflow_data.outputs.run_id }}
       version: ${{ needs.workflow_data.outputs.version }}
-      compatibility_flags: ${{ inputs.compatibility_flags }}
     permissions:
       packages: write
   publish_retry:
