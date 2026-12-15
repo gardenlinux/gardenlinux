@@ -249,7 +249,7 @@ Or via GitHub UI:
 ### Step 5: Notify Security Stakeholders (internal)
 
 :::warning For Garden Linux maintainers:
-The additional internal release step "Notify Security Stakeholders" is mandatory.
+The additional internal release step "Notify Security Stakeholders" is mandatory, see the _Internal Step Phase 1 Step 5: Notify Security Stakeholders_ documentation for details.
 :::
 
 ### Step 6: Update Garden Linux documentation
