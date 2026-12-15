@@ -52,6 +52,14 @@ When the public document changes, the internal document's pointer to it is revie
 
 If an internal document is not derived from a public one, it lives in the internal docs hub as a dedicated document.
 
+### Marking the handoff in public docs
+
+A public document with internal extensions ends with a short labelled section:
+
+::: warning For Garden Linux maintainers
+The additional internal step XYZ is mandatory, see the _Internal Step XYZ_ for details.
+:::
+
 ## Consequences
 
 - The public docs are the single source of truth for all documentation the project produces.
