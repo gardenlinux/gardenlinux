@@ -157,7 +157,7 @@ gh workflow -R gardenlinux/gardenlinux \
 ### Step 2: GLCI (internal)
 
 :::warning For Garden Linux maintainers:
-The additional internal release step "GLCI" is mandatory. 
+The additional internal release step "GLCI" is mandatory, see the _Internal Step Phase 1 Step 2: Run GLCI Workflow_ documentation for details.
 :::
 
 ### Step 3: Create GitHub release
