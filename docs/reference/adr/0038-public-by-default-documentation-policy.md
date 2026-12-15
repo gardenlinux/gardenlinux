@@ -57,10 +57,8 @@ If an internal document is not derived from a public one, it lives in the intern
 A public document with internal extensions ends with a short labelled section:
 
 ::: warning For Garden Linux maintainers
-The additional internal step XYZ is mandatory. This requires authentication; see the [Internal Step XYZ](https://pages.github.tools.sap/gardenlinux/docs/) for details.
+The additional internal step XYZ is mandatory, see the _Internal Step XYZ_ for details.
 :::
-
-The public document must not name individuals or expose internal service identifiers. Linking to the internal docs hub (which is behind existing access controls) is acceptable.
 
 ## Consequences
 
