@@ -35,6 +35,9 @@ MAX_FAILED_TESTS = 100
 # GitHub issue body character limit.
 GITHUB_BODY_LIMIT = 65536
 
+# Jobs per page when listing a run's jobs; larger pages (50, 100) can exceed the GitHub API gateway timeout (HTTP 502).
+JOBS_PER_PAGE = 20
+
 
 def get_test_report_artifact(session, owner, repo, run_id, logger):
     """
@@ -384,11 +387,11 @@ def create_nightly_failure_issue(
     while True:
         jobs_data = gh(
             session,
-            f"/repos/{owner}/{repo}/actions/runs/{run_id}/jobs?per_page=100&page={page}",
+            f"/repos/{owner}/{repo}/actions/runs/{run_id}/jobs?per_page={JOBS_PER_PAGE}&page={page}",
         )
         batch = jobs_data.get("jobs", [])
         all_jobs.extend(batch)
-        if len(batch) < 100:
+        if len(batch) < JOBS_PER_PAGE:
             break
         page += 1
     logger.debug(f"Fetched {len(all_jobs)} jobs for run {run_id}")
