@@ -1,0 +1,15 @@
+# K3s configuration file
+# see https://docs.k3s.io/installation/configuration#configuration-file for details
+# for all up to date options check k3s server|agent --help
+# Hint: overwrites should be placed in /opt/rancher/k3s/config.yaml.d/*.yaml
+
+# security options
+# see https://docs.k3s.io/security/hardening-guide for details
+selinux: true
+
+# server only
+#secrets-encryption: true
+#etcd-expose-metrics: true
+#kube-apiserver-arg:
+#- 'audit-log-path=/var/log/k3s/audit.log'
+#- 'service-account-extend-token-expiration=false'
