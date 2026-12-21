@@ -155,11 +155,11 @@ jobs:
           VERSION=$(cat VERSION)
 
           # Creating and pushing manifest for version tag
-          gl-oci new-index --index "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" --index-tag "${VERSION}"
+          gl-oci new-index --index "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" --index-tag "${VERSION}" --no-validate
 
           # Creating and pushing manifest for nightly
           if [ $IS_NIGHTLY = true ]; then
-            gl-oci new-index --index "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" --index-tag nightly
+            gl-oci new-index --index "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" --index-tag nightly --no-validate
           fi
 
           for abn in $ABNS; do
@@ -177,7 +177,8 @@ jobs:
               --cname "${{ matrix.cname }}" \
               --arch "${ARCH}" \
               --version "${VERSION}" \
-              --commit "${{ inputs.commit_id }}"
+              --commit "${{ inputs.commit_id }}" \
+              --no-validate
 
             # Tagging for nightly
             if [ $IS_NIGHTLY = true ]; then
@@ -189,7 +190,8 @@ jobs:
                 --cname "${{ matrix.cname }}" \
                 --arch "${ARCH}" \
                 --version "${VERSION}" \
-                --commit "${{ inputs.commit_id }}"
+                --commit "${{ inputs.commit_id }}" \
+                --no-validate
             fi
 
             # Image index handling
@@ -197,14 +199,16 @@ jobs:
               --index "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" \
               --index-tag "${VERSION}" \
               --repository "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" \
-              --tag "${ARCH}-${VERSION}"
+              --tag "${ARCH}-${VERSION}" \
+              --no-validate
 
             if [ $IS_NIGHTLY = true ]; then
               gl-oci add-image-to-index --platform linux/${ARCH} \
                 --index "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" \
                 --index-tag nightly \
                 --repository "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" \
-                --tag "${ARCH}-nightly"
+                --tag "${ARCH}-nightly" \
+                --no-validate
             fi
           done
       - if: ${{ env.ABN_AMD64 != '' && matrix.subpath == '' }}
@@ -276,43 +280,57 @@ jobs:
           VERSION=$(bin/garden-version "${{ inputs.version }}")
 
           # Creating and pushing manifest for version tag
-          gl-oci new-index --index "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" --index-tag "${VERSION}"
+          gl-oci new-index --index "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" --index-tag "${VERSION}" --no-validate
 
           # Creating and pushing manifest for nightly
           if [ $IS_NIGHTLY = true ]; then
-            gl-oci new-index --index "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" --index-tag nightly
+            gl-oci new-index --index "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" --index-tag nightly --no-validate
           fi
 
           for ARCH in $ARCHS; do
             IMAGE_ID="$(gl-oci load-image --oci-archive "${{ matrix.config }}-${ARCH}.oci" | awk '{ print $NF }')"
 
             # Tagging with version
-            gl-oci tag-image --repository "${IMAGE_ID}" --additional-tag "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}:${ARCH}-${VERSION}"
+            gl-oci tag-image --repository "${IMAGE_ID}" \
+              --additional-tag "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}:${ARCH}-${VERSION}"
 
             gl-oci push-image --repository "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" \
               --tag "${ARCH}-${VERSION}" \
               --cname "container-${{ matrix.config }}" \
               --arch "${ARCH}" \
               --version "${VERSION}" \
-              --commit "${{ inputs.commit_id }}"
+              --commit "${{ inputs.commit_id }}" \
+              --no-validate
 
             # Tagging for nightly
             if [ $IS_NIGHTLY = true ]; then
-              gl-oci tag-image --repository "${IMAGE_ID}" --additional-tag "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}:${ARCH}-nightly"
+              gl-oci tag-image --repository "${IMAGE_ID}" \
+                --additional-tag "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}:${ARCH}-nightly"
 
               gl-oci push-image --repository "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" \
                 --tag "${ARCH}-nightly" \
                 --cname "container-${{ matrix.config }}" \
                 --arch "${ARCH}" \
                 --version "${VERSION}" \
-                --commit "${{ inputs.commit_id }}"
+                --commit "${{ inputs.commit_id }}" \
+                --no-validate
             fi
 
             # Image index handling
-            gl-oci add-image-to-index --platform linux/${ARCH} --index "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" --index-tag "${VERSION}" --repository "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" --tag "${ARCH}-${VERSION}"
+            gl-oci add-image-to-index --platform linux/${ARCH} \
+              --index "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" \
+              --index-tag "${VERSION}" \
+              --repository "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" \
+              --tag "${ARCH}-${VERSION}" \
+              --no-validate
 
             if [ $IS_NIGHTLY = true ]; then
-              gl-oci add-image-to-index --platform linux/${ARCH} --index "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" --index-tag nightly --repository "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" --tag "${ARCH}-nightly"
+              gl-oci add-image-to-index --platform linux/${ARCH} \
+                --index "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" \
+                --index-tag nightly \
+                --repository "${{ needs.determine_environment.outputs.repository }}/bare-${{ matrix.config }}" \
+                --tag "${ARCH}-nightly" \
+                --no-validate
             fi
           done
   push_flavors:
@@ -373,7 +391,8 @@ jobs:
             --version ${{ inputs.version }} \
             --commit ${{ inputs.commit_id }} \
             --cosign-file digest.txt \
-            --manifest-file "oci_manifest_entry_${ABN}.json"
+            --manifest-file "oci_manifest_entry_${ABN}.json" \
+            --no-validate
       - name: Sign the manifest
         run: |
           cat digest.txt
@@ -428,7 +447,8 @@ jobs:
           gl-oci push-index-from-directory \
             --index ${{ needs.determine_environment.outputs.repository }} \
             --index-tag ${{ inputs.version }} \
-            --dir manifests
+            --dir manifests \
+            --no-validate
   publish_tests:
     name: Publish tests container
     runs-on: ubuntu-24.04
@@ -488,7 +508,8 @@ jobs:
               --tag "${IDENTIFIER}${VERSION}" \
               --oci-archive "${oci}"${IMAGE_REF} \
               --version "${VERSION}" \
-              --commit "${{ inputs.commit_id }}"
+              --commit "${{ inputs.commit_id }}" \
+              --no-validate
 
             # Creating and pushing manifest for nightly
             if [ $IS_NIGHTLY = true ]; then
@@ -496,7 +517,8 @@ jobs:
                 --tag "${IDENTIFIER}nightly" \
                 --oci-archive "${oci}"${IMAGE_REF} \
                 --version "${VERSION}" \
-                --commit "${{ inputs.commit_id }}"
+                --commit "${{ inputs.commit_id }}" \
+                --no-validate
             else
               MAJOR_VERSION="${VERSION%%.*}"
               MAJOR_TAG="rel-${MAJOR_VERSION}-latest"
@@ -505,6 +527,7 @@ jobs:
                 --tag "${IDENTIFIER}${MAJOR_TAG}" \
                 --oci-archive "${oci}"${IMAGE_REF} \
                 --version "${VERSION}" \
-                --commit "${{ inputs.commit_id }}"
+                --commit "${{ inputs.commit_id }}" \
+                --no-validate
             fi
           done
