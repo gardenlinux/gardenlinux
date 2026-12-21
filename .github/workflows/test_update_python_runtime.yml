@@ -57,10 +57,18 @@ jobs:
           git config user.name "Garden Linux Bot"
           git config user.email gardenlinux[bot]@users.noreply.github.com
 
+      - name: Generate app token
+        id: app-token
+        if: steps.changes.outputs.has_changes == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.PR_PUSH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PR_PUSH_APP_PRIV_KEY }}
+
       - name: Create Branch and Pull Request
         if: steps.changes.outputs.has_changes == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           SUMMARY: ${{ steps.changes.outputs.summary }}
         run: |
           BRANCH="update-tests-python-runtime-${{ steps.changes.outputs.release_date }}"
