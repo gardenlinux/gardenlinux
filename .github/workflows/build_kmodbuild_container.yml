@@ -36,7 +36,7 @@ jobs:
           key: ${{ inputs.prefix }}build-container-${{ matrix.arch }}-${{ github.run_id }}
       - if: ${{ steps.build_container_cache.outputs.cache-hit == 'true' }}
         name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@3d80d2e4c3e03d35374300fb583e6bf3ad67f9bb # pin@1.1.0
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@18b796b383e6c28d2ee23d494abf2e4f65aa3a85 # pin@1.1.1
       - if: ${{ steps.build_container_cache.outputs.cache-hit == 'true' }}
         name: Set ABN
         run: |
