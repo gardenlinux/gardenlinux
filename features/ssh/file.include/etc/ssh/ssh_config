@@ -5,7 +5,7 @@ Protocol 2
 ForwardAgent no
 ForwardX11 no
 HostbasedAuthentication no
-StrictHostKeyChecking no
+StrictHostKeyChecking ask
 
 # Use secure ciphers
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr
