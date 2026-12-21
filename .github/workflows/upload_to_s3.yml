@@ -55,7 +55,7 @@ jobs:
           ref: ${{ inputs.commit_id }}
           submodules: true
       - name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@51a93bcab598b762753b073bd22ee00dcf622e3a # pin@1.0.8
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@3d80d2e4c3e03d35374300fb583e6bf3ad67f9bb # pin@1.1.0
       - uses: aws-actions/configure-aws-credentials@e6de054238d6b7531b4efff3b6587d9aade6a06c # pin@v6.2.3
         with:
           role-to-assume: ${{ secrets.aws_role }}
@@ -92,23 +92,19 @@ jobs:
           rm "$ABN.tar.gz"
 
           if [ -f "$ABN.chroot.test.log" ]; then
-            mv $ABN.chroot.test.log "$ABN"
-            mv $ABN.chroot.test.xml "$ABN"
+            mv $ABN.chroot.test.* "$ABN"
           fi
 
           if [ -f "$ABN.cloud.test.log" ]; then
-            mv $ABN.cloud.test.log "$ABN"
-            mv $ABN.cloud.test.xml "$ABN"
+            mv $ABN.cloud.test.* "$ABN"
           fi
 
           if [ -f "$ABN.oci.test.log" ]; then
-            mv $ABN.oci.test.log "$ABN"
-            mv $ABN.oci.test.xml "$ABN"
+            mv $ABN.oci.test.* "$ABN"
           fi
 
           if [ -f "$ABN.qemu.test.log" ]; then
-            mv $ABN.qemu.test.log "$ABN"
-            mv $ABN.qemu.test.xml "$ABN"
+            mv $ABN.qemu.test.* "$ABN"
           fi
       - if: ${{ inputs.with_certs }}
         name: Add certs to build artifacts
