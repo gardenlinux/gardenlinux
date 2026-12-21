@@ -486,7 +486,7 @@ jobs:
 
             gl-oci push-oci-archive --repository "ghcr.io/${{ github.repository_owner }}/test" \
               --tag "${IDENTIFIER}${VERSION}" \
-              --oci-archive "${oci}${IMAGE_REF}" \
+              --oci-archive "${oci}"${IMAGE_REF} \
               --version "${VERSION}" \
               --commit "${{ inputs.commit_id }}"
 
@@ -494,7 +494,7 @@ jobs:
             if [ $IS_NIGHTLY = true ]; then
               gl-oci push-oci-archive --repository "ghcr.io/${{ github.repository_owner }}/test" \
                 --tag "${IDENTIFIER}nightly" \
-                --oci-archive "${oci}${IMAGE_REF}" \
+                --oci-archive "${oci}"${IMAGE_REF} \
                 --version "${VERSION}" \
                 --commit "${{ inputs.commit_id }}"
             else
@@ -503,7 +503,7 @@ jobs:
 
               gl-oci push-oci-archive --repository "ghcr.io/${{ github.repository_owner }}/test" \
                 --tag "${IDENTIFIER}${MAJOR_TAG}" \
-                --oci-archive "${oci}${IMAGE_REF}" \
+                --oci-archive "${oci}"${IMAGE_REF} \
                 --version "${VERSION}" \
                 --commit "${{ inputs.commit_id }}"
             fi
