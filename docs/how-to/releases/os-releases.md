@@ -156,8 +156,8 @@ gh workflow -R gardenlinux/gardenlinux \
 
 ### Step 2: GLCI (internal)
 
-:::warning For Garden Linux maintainers
-The additional internal release step "GLCI" is mandatory. This requires authentication; see the [Internal Step Phase 1 Step 2: Run GLCI Workflow](https://pages.github.tools.sap/gardenlinux/docs/how-to/releases/os-releases-internal.html#internal-step-phase-1-step-2-run-glci-workflow) documentation for details.
+:::warning For Garden Linux maintainers:
+The additional internal release step "GLCI" is mandatory, see the _Internal Step Phase 1 Step 2: Run GLCI Workflow_ documentation for details.
 :::
 
 ### Step 3: Create GitHub release
@@ -168,14 +168,14 @@ After the build completes and the internal release steps ran, create the officia
 # Run from main branch (not the release branch!)
 # Using gh CLI:
 gh workflow -R gardenlinux/gardenlinux \
-  run "release page" \
+  run "Create release entries" \
   --ref main \
   -f run_id=<BUILD-RUN-ID>
   -f is_latest=true # if this is the latest major.minor.0 version
 
 # Example:
 gh workflow -R gardenlinux/gardenlinux \
-  run "release page" \
+  run "Create release entries" \
   --ref main \
   -f run_id=23802291489 \
   -f is_latest=true # if this is the latest major.minor.0 version
@@ -188,7 +188,7 @@ It is found in the `workflow-data` artifact as well as under `Store workflow dat
 
 Or via the GitHub UI:
 
-1. Go to [Actions → release page](https://github.com/gardenlinux/gardenlinux/actions/workflows/manual_gh_release_page.yml)
+1. Go to [Actions → Create release entries](https://github.com/gardenlinux/gardenlinux/actions/workflows/manual_gh_release_page.yml)
 2. Select `main` branch
 3. Set Build workflow run ID to `BUILD-RUN-ID` (e.g. `23802291489`)
 4. Click "Run workflow"
@@ -248,8 +248,8 @@ Or via GitHub UI:
 
 ### Step 5: Notify Security Stakeholders (internal)
 
-:::warning For Garden Linux maintainers
-The additional internal release step "Notify Security Stakeholders" is mandatory. This requires authentication; see the [Internal Step Phase 1 Step 5: Notify Security Stakeholders](https://pages.github.tools.sap/gardenlinux/docs/how-to/releases/os-releases-internal.html#internal-step-phase-1-step-5-notify-security-stakeholders) documentation for details.
+:::warning For Garden Linux maintainers:
+The additional internal release step "Notify Security Stakeholders" is mandatory, see the _Internal Step Phase 1 Step 5: Notify Security Stakeholders_ documentation for details.
 :::
 
 ### Step 6: Update Garden Linux documentation

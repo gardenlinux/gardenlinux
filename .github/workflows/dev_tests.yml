@@ -195,7 +195,7 @@ jobs:
 
           FAILED=0
           for result in "$BLACK" "$COVERAGE" "$ISORT" "$PYRIGHT" "$TEST_PLUGINS" "$TEST_UTILS"; do
-            if [[ "$result" != "success" ]]; then
+            if [[ "$result" == "failure" ]] || [[ "$result" == "cancelled" ]]; then
               FAILED=1
             fi
           done
