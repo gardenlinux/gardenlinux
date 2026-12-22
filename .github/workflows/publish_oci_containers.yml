@@ -213,10 +213,14 @@ jobs:
           VERSION=$(cat VERSION)
 
           for abn in $ABNS; do
-            tar xzv < "${abn}.tar.gz"
-
             ARCH="$(gl-features-parse --artifact-base-name "${abn}" arch)"
-            IMAGE_ID="$(gl-oci load-image --oci-archive "${abn}.oci" | awk '{ print $NF }')"
+
+            if [[ -f "${abn}.tar.gz" ]]; then
+              tar xzv < "${abn}.tar.gz"
+              IMAGE_ID="$(gl-oci load-image --oci-archive "${abn}.oci" | awk '{ print $NF }')"
+            else
+              IMAGE_ID="$(gl-oci load-image --oci-archive "*-${ARCH}.oci" | awk '{ print $NF }')"
+            fi
 
             gl-oci tag-image --repository "${IMAGE_ID}" \
               --additional-tag "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}:${ARCH}-${VERSION}"
