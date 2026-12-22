@@ -54,8 +54,18 @@ export function excludeFlavorsMatrix(matrixA, matrixB) {
     return { "include": resultMatrix };
 }
 
-export function isMatrixEmpty(matrix) {
-    return (!Object.keys(matrix).includes('include') || matrix['include'].length < 1);
+export function flattenFlavorsMatrixByArch(matrix) {
+    let matrixByArch = {};
+
+    for (const flavor of matrix.include) {
+        if (!(flavor["arch"] in matrixByArch)) {
+            matrixByArch[flavor["arch"]] = [];
+        }
+
+        matrixByArch[flavor["arch"]].push(flavor["cname"]);
+    }
+
+    return matrixByArch;
 }
 
 export function getGHCRRepositoryFromTarget(target) {
@@ -102,18 +112,52 @@ export function getTestEnvironmentsEnabled(commaSeparatedTestsRequested) {
     return tests;
 }
 
-export function flattenFlavorsMatrixByArch(matrix) {
-    let matrixByArch = {};
+export function getOCITargetedContainerMatrix(initialMatrix) {
+    let targetedMatrix = [
+        {
+            "artifact_name": "container",
+            "cname": "container",
+            "subpath": ""
+        },
+        {
+            "artifact_name": "container-pythonDev",
+            "cname": "container-pythonDev",
+            "subpath": "/container-python-dev"
+        },
+        {
+            "artifact_name": "container-sslfips",
+            "cname": "container-sslfips",
+            "subpath": "/fips"
+        }
+    ];
 
-    for (const flavor of matrix.include) {
-        if (!(flavor["arch"] in matrixByArch)) {
-            matrixByArch[flavor["arch"]] = [];
+    for (const flavor of initialMatrix.include) {
+        if (flavor["arch"] != "amd64") {
+            continue;
         }
 
-        matrixByArch[flavor["arch"]].push(flavor["cname"]);
+        targetedMatrix.push({
+            "artifact_name": flavor["cname"],
+            "cname": flavor["cname"],
+            "subpath": "/" + flavor["cname"]
+        });
     }
 
-    return matrixByArch;
+    return { "include": targetedMatrix };
+}
+
+export function getOCITargetedIndexMatrix(initialMatrix) {
+    let targetedMatrix = [];
+
+    for (const container of getOCITargetedContainerMatrix(initialMatrix).include) {
+        if (container["subpath"] in targetedMatrix) {
+            continue;
+        }
+
+        targetedMatrix.push(container["subpath"]);
+    }
+
+    return { "include": targetedMatrix };
 }
 
 export function intersectFlavorsMatrix(matrixA, matrixB) {
@@ -134,6 +178,10 @@ export function intersectFlavorsMatrix(matrixA, matrixB) {
     }
 
     return { "include": intersectMatrix };
+}
+
+export function isMatrixEmpty(matrix) {
+    return (!Object.keys(matrix).includes('include') || matrix['include'].length < 1);
 }
 
 export async function retryWorkflow(core, githubActions, context, runID, retries) {
