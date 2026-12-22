@@ -1,0 +1,124 @@
+---
+name: Major Release
+description: Plan, publish, and wrap up a Garden Linux major release.
+title: "Major release: Garden Linux xxxx.0.0"
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Garden Linux Version
+      placeholder: 2150.0.0
+    validations:
+      required: false
+  - type: textarea
+    id: release-team
+    attributes:
+      label: Release Team
+      value: |
+        **Release Manager:** @username
+
+        **Deputy Release Manager:** @username
+    validations:
+      required: false
+  - type: input
+    id: expected-release-date
+    attributes:
+      label: Expected Release Date
+      placeholder: YYYY-MM-DD
+    validations:
+      required: false
+  - type: textarea
+    id: scope
+    attributes:
+      label: Release Summary
+      placeholder: A summary of what's new, such as updates and fixes. From the triage meeting, provide useful information to the release manager.
+      value: "*[A summary of what's new, such as updates and fixes. From the triage meeting, provide useful information to the release manager.]*"
+  - type: textarea
+    id: preparation
+    attributes:
+      label: "Phase 1: Preparation"
+      description: Assess release readiness and decide which updates to include.
+      value: |
+        #### 1. Assess the current state
+
+        - [ ] Participate in the triage meeting to review relevant vulnerabilities, and identify release blockers.
+        - [ ] Verify the [nightly workflow](https://github.com/gardenlinux/gardenlinux/actions/workflows/nightly.yml) is green on `main`.
+
+        #### 2. Check core packages for updates
+
+        - [ ] Linux kernel
+        - [ ] golang
+        - [ ] containerd
+        - [ ] runc
+        - [ ] curl
+        - [ ] openssl
+        - [ ] systemd
+        - [ ] glibc
+
+        #### 3. Patch and build selected packages
+
+        **If there is a new golang version:**
+
+        - [ ] Rebuild package-ignition
+        - [ ] Rebuild package-containerd
+        - [ ] Rebuild bp-package-google-guest-agent
+        - [ ] Rebuild package-google-guest-agent
+        - [ ] Rebuild bp-package-golang-net
+        - [ ] Rebuild bp-package-golang-github-azure-sdk-for-go
+        - [ ] Rebuild package-runc
+        - [ ] Rebuild package-gardenlinux-update
+        - [ ] Rebuild package-ignition-legacy
+
+        **For all releases:**
+
+        - [ ] Check for build dependencies of the core packages.
+        - [ ] Build all required packages.
+        - [ ] Create PR including all packages for the repository build.
+
+  - type: textarea
+    id: release
+    attributes:
+      label: "Phase 2: Perform the Release"
+      description: Complete the applicable steps in order and record workflow links in this issue.
+      value: |
+        #### 1. Create the APT release branch
+
+        - [ ] In `gardenlinux/repo`, create `rel-MAJOR` from the new major release tag (`MAJOR.0.0`) and push the branch with its upstream configured.
+
+        #### 2. Create the APT repository ([Guide](https://docs.gardenlinux.org/how-to/releases/apt-repos.html))
+
+        - [ ] Verify the `package-releases` has all packages and the package versions match.
+        - [ ] Test package installation or upgrades in a test environment.
+
+        #### 3. Create OS Release ([Guide](https://docs.gardenlinux.org/how-to/releases/os-releases.html))
+
+        - [ ] Create `rel-MAJOR` from `main` in `gardenlinux/gardenlinux` and update `VERSION` to the full release version.
+        - [ ] Run [Build and publish a release](https://github.com/gardenlinux/gardenlinux/actions/workflows/manual_release.yml) on `rel-MAJOR` with the desired `version`, target `release`, and other parameters at their defaults.
+        - [ ] Verify build, test, and publishing jobs succeed, and record the build workflow run ID and commit.
+
+        #### 4. Run GLCI (internal)
+
+        - [ ] Run the GLCI workflow.
+        - [ ] Verify GLCI completes successfully.
+
+        #### 5. Create the GitHub release
+
+        - [ ] Verify `run_id` against the build's `workflow-data` artifact or the `id` in the `Store workflow data` job.
+        - [ ] Run [Create release entries](https://github.com/gardenlinux/gardenlinux/actions/workflows/manual_gh_release_page.yml) from `main`, using the build workflow run ID as `run_id`. Set `is_latest` only when this is the latest release of the newest major version.
+        - [ ] Review release notes, especially the Changes section, and add missing package updates and CVE fixes.
+
+        #### 6. Generate the CPE file
+
+        - [ ] Run [Generate and upload CPE to a release](https://github.com/gardenlinux/gardenlinux/actions/workflows/cpe.yml) from `main` with the full released version, and verify the CPE file is attached to the release.
+
+        #### 7. Update the website and documentation
+
+        - [ ] Run the [documentation deployment](https://github.com/gardenlinux/docs/actions/workflows/netlify-deploy.yml) from `main` to gather the latest release notes.
+  - type: textarea
+    id: post-release
+    attributes:
+      label: "Phase 3: Post-Release Work"
+      value: |
+        - [ ] Notify security stakeholders.
+        - [ ] Notify Gardener about the release.
+        - [ ] Verify that all GitHub issues related to the release are marked as done.
