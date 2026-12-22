@@ -55,7 +55,7 @@ jobs:
           ref: ${{ inputs.commit_id }}
           submodules: true
       - name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@7f71dc0c5ab11e3d275152e0bf2adfc47ef96f7b # pin@1.1.3
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@00f15f0b767fb07b9cd866041734074b14aff08c # pin@1.1.4
       - uses: aws-actions/configure-aws-credentials@e6de054238d6b7531b4efff3b6587d9aade6a06c # pin@v6.2.3
         with:
           role-to-assume: ${{ secrets.aws_role }}
