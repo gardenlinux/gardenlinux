@@ -119,7 +119,7 @@ jobs:
       matrix: ${{ fromJson(needs.oci_matrices.outputs.oci_index_matrix) }}
     steps:
       - name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@03b37b2fd024f39f0d0b84f3cf6440098cea1692 # pin@1.1.2
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@7f71dc0c5ab11e3d275152e0bf2adfc47ef96f7b # pin@1.1.3
       - name: Create OCI index
         env:
           GL_CLI_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -158,7 +158,7 @@ jobs:
           ref: ${{ inputs.commit_id }}
           submodules: true
       - name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@03b37b2fd024f39f0d0b84f3cf6440098cea1692 # pin@1.1.2
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@7f71dc0c5ab11e3d275152e0bf2adfc47ef96f7b # pin@1.1.3
       - name: Set container version reference
         run: |
           echo "${{ inputs.commit_id }}" | tee COMMIT
@@ -308,7 +308,7 @@ jobs:
           role-session-name: ${{ secrets.aws_session }}
           aws-region: ${{ secrets.aws_region }}
       - name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@03b37b2fd024f39f0d0b84f3cf6440098cea1692 # pin@1.1.2
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@7f71dc0c5ab11e3d275152e0bf2adfc47ef96f7b # pin@1.1.3
       - name: Install cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # pin@v4.1.2
         with:
@@ -375,7 +375,7 @@ jobs:
           ref: ${{ inputs.commit_id }}
           submodules: true
       - name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@03b37b2fd024f39f0d0b84f3cf6440098cea1692 # pin@1.1.2
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@7f71dc0c5ab11e3d275152e0bf2adfc47ef96f7b # pin@1.1.3
       - name: Set ABN
         run: |
           echo "ABN=$(gl-features-parse --cname ${{ matrix.cname }} --arch ${{ matrix.arch }} --version ${{ inputs.version }} --commit ${{ inputs.commit_id }} artifact-base-name)" | tee -a "$GITHUB_ENV"
@@ -416,7 +416,7 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.run_id }}
       - name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@03b37b2fd024f39f0d0b84f3cf6440098cea1692 # pin@1.1.2
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@7f71dc0c5ab11e3d275152e0bf2adfc47ef96f7b # pin@1.1.3
       - name: Set container version reference
         run: |
           echo "${{ inputs.commit_id }}" | tee COMMIT

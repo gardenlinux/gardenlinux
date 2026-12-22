@@ -48,7 +48,7 @@ jobs:
         with:
           submodules: true
       - name: Install python-gardenlinux-lib
-        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@03b37b2fd024f39f0d0b84f3cf6440098cea1692 # pin@1.1.2
+        uses: gardenlinux/python-gardenlinux-lib/.github/actions/setup@7f71dc0c5ab11e3d275152e0bf2adfc47ef96f7b # pin@1.1.3
       - name: Set build reference
         run: |
           echo "${{ inputs.commit_id }}" | tee COMMIT
