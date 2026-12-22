@@ -1,0 +1,12 @@
+[Unit]
+Description=Reset failed state of initrd-only units carried over from initrd
+DefaultDependencies=no
+Before=sysinit.target
+
+[Service]
+Type=oneshot
+ExecStart=systemctl reset-failed initrd-resolvconf.service
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sysinit.target
