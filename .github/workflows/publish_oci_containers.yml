@@ -216,10 +216,13 @@ jobs:
             tar xzv < "${abn}.tar.gz"
 
             ARCH="$(gl-features-parse --artifact-base-name "${abn}" arch)"
+            IMAGE_ID="$(gl-oci load-image --oci-archive "${abn}.oci" | awk '{ print $NF }')"
 
-            gl-oci push-oci-archive --repository "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" \
+            gl-oci tag-image --repository "${IMAGE_ID}" \
+              --additional-tag "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}:${ARCH}-${VERSION}"
+
+            gl-oci push-image --repository "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" \
               --tag "${ARCH}-${VERSION}" \
-              --oci-archive "${abn}.oci" \
               --cname "${{ matrix.cname }}" \
               --arch "${ARCH}" \
               --version "${VERSION}" \
@@ -228,9 +231,11 @@ jobs:
 
             # Tagging for nightly
             if [ $IS_NIGHTLY = true ]; then
-              gl-oci push-oci-archive --repository "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" \
+              gl-oci tag-image --repository "${IMAGE_ID}" \
+                --additional-tag "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}:${ARCH}-nightly"
+
+              gl-oci push-image --repository "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" \
                 --tag "${ARCH}-nightly" \
-                --oci-archive "${abn}.oci" \
                 --cname "${{ matrix.cname }}" \
                 --arch "${ARCH}" \
                 --version "${VERSION}" \
