@@ -129,7 +129,6 @@ jobs:
           # Workaround Podman API login() issue
           podman login -u "${GL_CLI_REGISTRY_USERNAME}" -p "${GL_CLI_REGISTRY_PASSWORD}" ghcr.io
 
-          if [ -n "${{ matrix.subpath == '' }}" ]; then
           # Creating and pushing manifest for version tag
           gl-oci new-index --index "${{ needs.determine_environment.outputs.repository }}${{ matrix.subpath }}" --index-tag "${{ inputs.version }}" --no-validate
 
