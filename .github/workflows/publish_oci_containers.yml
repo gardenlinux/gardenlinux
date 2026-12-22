@@ -219,7 +219,7 @@ jobs:
               tar xzv < "${abn}.tar.gz"
               IMAGE_ID="$(gl-oci load-image --oci-archive "${abn}.oci" | awk '{ print $NF }')"
             else
-              IMAGE_ID="$(gl-oci load-image --oci-archive "*-${ARCH}.oci" | awk '{ print $NF }')"
+              IMAGE_ID="$(gl-oci load-image --oci-archive *-${ARCH}.oci | awk '{ print $NF }')"
             fi
 
             gl-oci tag-image --repository "${IMAGE_ID}" \
