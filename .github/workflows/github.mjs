@@ -154,7 +154,7 @@ export function getOCITargetedIndexMatrix(initialMatrix) {
             continue;
         }
 
-        targetedMatrix.push(container["subpath"]);
+        targetedMatrix.push({ "subpath": container["subpath"] });
     }
 
     return { "include": targetedMatrix };
