@@ -165,7 +165,7 @@ jobs:
           echo "${{ inputs.version }}" | tee VERSION
       - name: Set ABNs
         run: |
-          if [[ -n "$(gl-flavors-parse --include-only "${{ matrix.cname }}-amd64" --publish)" ]]; then
+          if [[ "${{ matrix.cname }}" == "bare-"* || -n "$(gl-flavors-parse --include-only "${{ matrix.cname }}-amd64" --publish)" ]]; then
             echo "ABN_AMD64=$(gl-features-parse --cname "${{ matrix.cname }}" --arch amd64 artifact-base-name)" | tee -a "$GITHUB_ENV"
             echo "ABN_ARM64=$(gl-features-parse --cname "${{ matrix.cname }}" --arch arm64 artifact-base-name)" | tee -a "$GITHUB_ENV"
           fi
