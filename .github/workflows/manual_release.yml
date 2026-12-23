@@ -52,6 +52,7 @@ jobs:
       flavors_parse_params_test: ${{ inputs.flavors_parse_params_test }}
       flavors_parse_params_test_bare: ${{ inputs.flavors_parse_params_test_bare }}
       fail_fast: true
+      build_kmodbuild_container: false
     secrets:
       aws_region: ${{ secrets.AWS_REGION }}
       aws_kms_role: ${{ secrets.KMS_SIGNING_IAM_ROLE }}
@@ -153,6 +154,7 @@ jobs:
     uses: gardenlinux/gardenlinux/.github/workflows/publish.yml@main
     with:
       run_id: ${{ github.run_id }}
+      publish_kmodbuild_container: false
     permissions:
       actions: write  # TODO: 3215 elevated permissions for included workflow
       id-token: write # TODO: 3215 elevated permissions for included workflow

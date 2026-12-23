@@ -10,12 +10,19 @@ on:
         description: 'Flags to activate compatibility modes'
         type: string
         default: ''
+      publish_kmodbuild_container:
+        description: 'Publish the kernel module build dev container'
+        type: boolean
+        default: true
   workflow_call:
     inputs:
       run_id:
         # type: number is not supported (2026/03)
         type: string
         required: true
+      publish_kmodbuild_container:
+        type: boolean
+        default: true
 env:
   GL_COMPATIBILITY_FLAGS: ${{ inputs.compatibility_flags }}
 jobs:
@@ -71,6 +78,7 @@ jobs:
       actions: write  # TODO: 3215 elevated permissions for included workflow
   publish_kmodbuild_container:
     needs: [ workflow_data ]
+    if: ${{ inputs.publish_kmodbuild_container }}
     name: Publish kernel module build dev container
     uses: ./.github/workflows/publish_kmodbuild_container.yml
     with:

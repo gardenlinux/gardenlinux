@@ -27,6 +27,10 @@ on:
       prefix:
         type: string
         default: ''
+      build_kmodbuild_container:
+        description: "Build the kernel module build dev container"
+        type: boolean
+        default: true
     secrets:
       aws_region:
         required: false
@@ -79,6 +83,7 @@ jobs:
       actions: write
   kmodbuild_container:
     needs: [flavors, requirements]
+    if: ${{ inputs.build_kmodbuild_container }}
     name: Build kernel module build dev container
     uses: ./.github/workflows/build_kmodbuild_container.yml
     with:
