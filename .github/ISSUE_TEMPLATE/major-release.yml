@@ -114,6 +114,7 @@ body:
         #### 7. Update the website and documentation
 
         - [ ] Run the [documentation deployment](https://github.com/gardenlinux/docs/actions/workflows/netlify-deploy.yml) from `main` to gather the latest release notes.
+        - [ ] Verify GLRD and the [Garden Linux website](https://docs.gardenlinux.org/reference/releases/maintained-releases.html) list this release as the latest.
   - type: textarea
     id: post-release
     attributes:
