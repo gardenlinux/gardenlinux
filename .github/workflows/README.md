@@ -14,3 +14,7 @@ Runs every day (enabled only for main branch):
 
 See [nightly.yml](nightly.yml) for implementation details. 
 
+
+## Test in-place update
+In-place update E2E test against ghcr.io, called by [manual_release.yml](manual_release.yml) for minor releases.
+See [test_inplace_update.yml](test_inplace_update.yml).

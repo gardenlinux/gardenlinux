@@ -38,6 +38,10 @@ on:
         description: "Execute workflows concurrently"
         type: boolean
         default: false
+      inplace_update_from_version:
+        description: "In-place update E2E source version (empty: previous)"
+        type: string
+        default: ""
 jobs:
   build:
     name: Build
@@ -158,6 +162,17 @@ jobs:
       id-token: write # TODO: 3215 elevated permissions for included workflow
       packages: write # TODO: 3215 elevated permissions for included workflow
     secrets: inherit
+  test_inplace_update:
+    needs: [build, publish_ghcr]
+    if: ${{ inputs.publish }}
+    name: Test in-place update against ghcr.io
+    uses: ./.github/workflows/test_inplace_update.yml
+    with:
+      version: ${{ needs.build.outputs.version }}
+      from_version: ${{ inputs.inplace_update_from_version }}
+      target: ${{ inputs.target }}
+    permissions:
+      contents: read
   publish_s3:
     needs: upload_workflow_data
     if: ${{ inputs.publish }}

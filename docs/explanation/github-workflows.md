@@ -142,7 +142,7 @@ flowchart TD
     class CRON input
     class BUILD,TEST,UPLOAD decision
     class BUILD_RETRY,TEST_RETRY process
-    class PUB_GHCR,PUB_S3 output
+    class PUB_GHCR,PUB_S3,INPLACE output
 ```
 
 
@@ -161,10 +161,13 @@ flowchart TD
 | `flavors_parse_params_test` | `--exclude "bare-*" ...` | Arguments forwarded to `gl-flavors-parse` for the regular flavor matrix |
 | `flavors_parse_params_test_bare` | `--include-only "bare-*" ...` | Arguments forwarded to `gl-flavors-parse` for the bare flavor matrix |
 | `ignore_workflow_concurrency` | `false` | Allow concurrent runs of this workflow |
+| `inplace_update_from_version` | *(empty)* | In-place update E2E source version (empty: previous) |
 
 **Concurrency:** By default only one `manual_release` run per branch is active at a time. Set `ignore_workflow_concurrency: true` to allow parallel runs.
 
 **Retry behaviour:** If the `build` job fails the workflow re-dispatches itself up to **3 times**. If the `test` job fails the workflow re-dispatches itself up to **5 times**.
+
+**In-place update E2E test:** for `minor != 0`, `test_inplace_update` runs [`test_inplace_update.yml`](https://github.com/gardenlinux/gardenlinux/blob/main/.github/workflows/test_inplace_update.yml) after `publish_ghcr`. See [Test In-Place Updates](/how-to/testing/test-inplace-updates).
 
 **Key difference from [`nightly.yml`](https://github.com/gardenlinux/gardenlinux/blob/main/.github/workflows/nightly.yml):** The primary difference is the trigger mechanism — [`manual_release.yml`](https://github.com/gardenlinux/gardenlinux/blob/main/.github/workflows/manual_release.yml) is initiated on demand via `workflow_dispatch`, whereas [`nightly.yml`](https://github.com/gardenlinux/gardenlinux/blob/main/.github/workflows/nightly.yml) runs automatically on a daily schedule. This allows operators to (re)build and publish a specific version at any time. The `publish_ghcr` and `publish_s3` jobs are also guarded by `if: inputs.publish` (allowing build-and-test-only runs), and [`publish.yml`](https://github.com/gardenlinux/gardenlinux/blob/main/.github/workflows/publish.yml) / [`publish_s3.yml`](https://github.com/gardenlinux/gardenlinux/blob/main/.github/workflows/publish_s3.yml) are referenced at the pinned `@main` ref rather than the local repository ref.
 
@@ -191,6 +194,9 @@ flowchart TD
 
     PUB_GHCR["publish_ghcr\ncalls publish.yml at main\npushes images to ghcr.io"]
     PUB_S3["publish_s3\ncalls publish_s3.yml at main\nuploads images to S3"]
+    PUB_GHCR -->|minor != 0| INPLACE
+
+    INPLACE["test_inplace_update\ncalls test_inplace_update.yml\nin-place update E2E"]
 
     class DISPATCH input
     class BUILD,TEST,UPLOAD decision
