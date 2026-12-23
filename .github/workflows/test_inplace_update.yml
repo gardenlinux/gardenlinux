@@ -1,0 +1,182 @@
+name: test_inplace_update
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: "Version to update to"
+        type: string
+        required: true
+      from_version:
+        description: "Version to update from (empty: previous)"
+        type: string
+        default: ""
+      target:
+        description: "release or nightly"
+        type: string
+        default: "release"
+      cnames:
+        description: "cnames (empty: all USI flavors of platforms)"
+        type: string
+        default: ""
+      platforms:
+        description: "Platforms"
+        type: string
+        default: "kvm"
+      archs:
+        description: "Architectures"
+        type: string
+        default: "amd64,arm64"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to update to"
+        type: string
+        required: true
+      from_version:
+        description: "Version to update from (empty: previous)"
+        type: string
+        default: ""
+      target:
+        description: "release or nightly"
+        type: choice
+        options:
+          - release
+          - nightly
+        default: release
+      cnames:
+        description: "cnames (empty: all USI flavors of platforms)"
+        type: string
+        default: ""
+      platforms:
+        description: "Platforms"
+        type: string
+        default: "kvm"
+      archs:
+        description: "Architectures"
+        type: string
+        default: "amd64,arm64"
+permissions:
+  contents: read
+jobs:
+  prepare:
+    name: Select versions and flavors
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      enabled: ${{ steps.select.outputs.enabled }}
+      from_version: ${{ steps.select.outputs.from_version }}
+      to_version: ${{ steps.select.outputs.to_version }}
+      repository: ${{ steps.select.outputs.repository }}
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pin@v7.0.1
+        with:
+          sparse-checkout: |
+            tests/util/inplace_update_e2e.py
+          sparse-checkout-cone-mode: false
+      - id: select
+        name: Select source version and flavor matrix
+        env:
+          VERSION: ${{ inputs.version }}
+          FROM_VERSION: ${{ inputs.from_version }}
+          TARGET: ${{ inputs.target }}
+          CNAMES: ${{ inputs.cnames }}
+          PLATFORMS: ${{ inputs.platforms }}
+          ARCHS: ${{ inputs.archs }}
+        run: |
+          set -euo pipefail
+
+          case "$TARGET" in
+            release) repository="ghcr.io/gardenlinux/gardenlinux" ;;
+            nightly) repository="ghcr.io/gardenlinux/nightly" ;;
+            *) echo "::error::unsupported target '$TARGET'"; exit 1 ;;
+          esac
+          echo "repository=$repository" | tee -a "$GITHUB_OUTPUT"
+
+          if ! [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)(\.([0-9]+))?$ ]]; then
+            echo "::error::'$VERSION' is not a numeric release version"
+            exit 1
+          fi
+          minor="${BASH_REMATCH[2]}"
+          echo "to_version=$VERSION" | tee -a "$GITHUB_OUTPUT"
+
+          if [ "$minor" -eq 0 ]; then
+            echo "::notice::$VERSION is a major release (minor == 0), skipping the in-place update E2E test"
+            echo "enabled=false" | tee -a "$GITHUB_OUTPUT"
+            echo 'matrix={"include":[]}' | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          helper=(python3 -I tests/util/inplace_update_e2e.py --repo "$repository")
+
+          if [ -z "$FROM_VERSION" ]; then
+            FROM_VERSION="$("${helper[@]}" previous-version "$VERSION")"
+            echo "::notice::auto-selected $FROM_VERSION as version to update from"
+          elif ! [[ "$FROM_VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::'$FROM_VERSION' is not a numeric release version"
+            exit 1
+          fi
+          echo "from_version=$FROM_VERSION" | tee -a "$GITHUB_OUTPUT"
+
+          matrix="$("${helper[@]}" matrix --from-version "$FROM_VERSION" --to-version "$VERSION" \
+            --cnames "$CNAMES" --platforms "$PLATFORMS" --archs "$ARCHS")"
+          echo "matrix=$matrix" | tee -a "$GITHUB_OUTPUT"
+
+          if [ "$(jq '.include | length' <<<"$matrix")" -eq 0 ]; then
+            echo "::error::no flavor supporting in-place updates is published in both $FROM_VERSION and $VERSION"
+            exit 1
+          fi
+          echo "enabled=true" | tee -a "$GITHUB_OUTPUT"
+  e2e:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.enabled == 'true' }}
+    name: In-place update ${{ matrix.cname }} (${{ matrix.arch }}) ${{ needs.prepare.outputs.from_version }} -> ${{ needs.prepare.outputs.to_version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    steps:
+      - name: Install qemu
+        run: |
+          sudo apt-get update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends qemu-utils qemu-system-x86 qemu-system-arm swtpm
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pin@v7.0.1
+        with:
+          sparse-checkout: |
+            tests/util
+          sparse-checkout-cone-mode: false
+      - name: rw for KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run in-place update E2E test
+        env:
+          REPOSITORY: ${{ needs.prepare.outputs.repository }}
+          FROM_VERSION: ${{ needs.prepare.outputs.from_version }}
+          TO_VERSION: ${{ needs.prepare.outputs.to_version }}
+          CNAME: ${{ matrix.cname }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          ./tests/util/run_inplace_update_e2e.sh \
+            --repo "$REPOSITORY" \
+            --from-version "$FROM_VERSION" \
+            --to-version "$TO_VERSION" \
+            --cname "$CNAME" \
+            --arch "$ARCH" \
+            --timeout 4800
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # pin@v7.0.2
+        if: always()
+        with:
+          name: inplace-update-e2e-${{ matrix.cname }}-${{ matrix.arch }}
+          if-no-files-found: ignore
+          overwrite: true
+          path: |
+            tests/log/inplace-update-e2e-${{ matrix.cname }}-${{ matrix.arch }}.log
+            tests/log/inplace-update-e2e-${{ matrix.cname }}-${{ matrix.arch }}.result

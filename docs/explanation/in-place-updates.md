@@ -6,6 +6,7 @@ related_topics:
   - /explanation/secure-boot
   - /reference/features/_usi
   - /reference/features/_nocrypt
+  - /how-to/testing/test-inplace-updates
 github_org: gardenlinux
 github_repo: gardenlinux
 github_source_path: docs/explanation/in-place-updates.md
@@ -295,6 +296,10 @@ failed — is planned.
 Selecting an arbitrary older version and rolling back to it is not supported and is
 out of scope. The bootloader always boots the newest version on the ESP that is not
 marked bad, so there is no mechanism to pin an older version.
+
+## How in-place updates are tested
+
+See [Test In-Place Updates](/how-to/testing/test-inplace-updates).
 
 ## Garden Linux on Gardener
 
